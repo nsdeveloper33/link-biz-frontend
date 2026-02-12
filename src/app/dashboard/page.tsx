@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Copy } from "lucide-react";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -194,6 +195,11 @@ export default function DashboardPage() {
 
   const noBusiness = !!token && !businessLoading && (business === null || business === undefined);
 
+  const getPublicUrl = (slug: string) => {
+    if (typeof window === "undefined") return `/b/${slug}`;
+    return `${window.location.origin}/b/${slug}`;
+  };
+
   if (authLoading) {
     return (
       <div className="flex items-center justify-center py-12 text-muted-foreground">
@@ -350,28 +356,73 @@ export default function DashboardPage() {
         {business && !editing && (
           <Card className="border-border bg-card">
             <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-card-foreground">{business.name}</CardTitle>
-                <p className="text-sm text-muted-foreground">/{business.slug}</p>
-              </div>
+              <CardTitle className="text-card-foreground">Business details</CardTitle>
               <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
                 Edit
               </Button>
             </CardHeader>
-            <CardContent className="space-y-2">
-              {business.phone && <p className="text-sm text-foreground">Phone: {business.phone}</p>}
-              {business.description && <p className="text-sm text-muted-foreground">{business.description}</p>}
-              {business.logoUrl && (
-                <img src={business.logoUrl} alt="" className="mt-2 h-16 w-16 rounded object-cover" />
+            <CardContent className="space-y-3 text-sm">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Business name</p>
+                <p className="text-foreground">{business.name}</p>
+              </div>
+
+              {business.phone && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Phone</p>
+                  <p className="text-foreground">{business.phone}</p>
+                </div>
               )}
-              <a
-                href={`/b/${business.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block mt-2 text-sm font-medium text-primary hover:underline"
-              >
-                View public page →
-              </a>
+
+              {business.description && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Description</p>
+                  <p className="text-muted-foreground">{business.description}</p>
+                </div>
+              )}
+
+              {business.logoUrl && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Logo</p>
+                  <img
+                    src={business.logoUrl}
+                    alt="Business logo"
+                    className="mt-1 h-16 w-16 rounded object-cover"
+                  />
+                </div>
+              )}
+
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Business landing page link</p>
+                <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                  <a
+                    href={getPublicUrl(business.slug)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="truncate hover:underline"
+                  >
+                    {getPublicUrl(business.slug)}
+                  </a>
+                  <button
+                    type="button"
+                    aria-label="Copy public page link"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-border bg-background text-muted-foreground hover:bg-muted"
+                    onClick={() => {
+                      const url = getPublicUrl(business.slug);
+                      navigator.clipboard
+                        .writeText(url)
+                        .then(() => {
+                          toast.success("Public page link copied");
+                        })
+                        .catch(() => {
+                          toast.error("Could not copy link");
+                        });
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
             </CardContent>
           </Card>
         )}
