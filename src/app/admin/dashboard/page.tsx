@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
                   )}
 
                   <div>
-                    <p className="text-xs font-medium text-muted-foreground">Business landing page link</p>
+                    <p className="text-xs font-medium text-muted-foreground">Share your business link</p>
                     <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                       <a
                         href={getPublicUrl(b.slug)}
