@@ -123,7 +123,7 @@ export default function PublicBusinessPage() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-4 border-t border-border pt-6">
-          <h2 className="text-lg font-medium text-foreground">Contact via WhatsApp</h2>
+          <h2 className="text-lg font-medium text-foreground">Contact Us via WhatsApp.</h2>
           <p className="text-sm text-muted-foreground">
             Your details are saved first, then you will be redirected to WhatsApp.
           </p>
